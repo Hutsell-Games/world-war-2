@@ -32,7 +32,8 @@ python -m unittest discover -s tests -p "test_*.py"   # the tests of play.py and
 game's window; otherwise it runs on a desktop of its own that is never shown, and your keys and mouse cannot
 reach it. Everything a run makes goes into `tests\out\`, which git ignores. A build is made again only when a
 source file, the compiler or the screen hook changed. What a command prints also goes to
-`tests\out\last-<command>.txt`.
+`tests\out\last-<command>.txt`. Each run plays in a folder of `tests\out\run\`; when `play.py` starts, it
+removes the ones that no run wrote to for 7 days.
 
 A whole `check` of the 49 scripts takes about a minute with `--jobs 4`. `record` of all of them takes a few
 minutes, because each script runs five times.

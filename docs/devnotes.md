@@ -297,7 +297,7 @@ See [TODO.md](../TODO.md).
 
 - `Interrupt 51, regs, regs` is rejected ("not supported yet: `Interrupt` as a statement"). QB64pe accepts it.
 - `ON LOCAL ERROR GOTO` was reported as "not supported yet". QB64pe rejects it too ("Name already in use
-  (ERROR)"). Since 2026-11-05 QB64Rust gives a plain error instead. It says the form is BASIC PDS 7.1's, and to
+  (ERROR)"). QB64Rust now gives a plain error. It says the form is BASIC PDS 7.1's, and to
   use `ON ERROR GOTO` with the handler in the main module, and `ON ERROR GOTO 0` before the SUB ends. The
   `ON ERROR GOTO 0` matters: a handler set in a SUB stays active after the SUB returns, where `ON LOCAL ERROR`
   ends with its SUB. QB64Rust's `verification\v17_d_err_on_local_error_sub` and `v17_d_on_error_sub_stays`

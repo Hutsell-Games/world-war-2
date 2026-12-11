@@ -35,6 +35,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -411,6 +412,30 @@ def kill_tree(proc: subprocess.Popen) -> None:
     else:
         proc.kill()
     proc.wait()
+
+
+RUN_KEEP_DAYS = 7
+
+
+def prune_runs(now: float | None = None) -> int:
+    """Removes the folders of tests/out/run that no run wrote to for RUN_KEEP_DAYS days. Each holds a
+    copy of the game and its program, and nothing reads one again after its command ends; they had
+    reached 4.6 GB (2026-12-01). tests/out/build and tests/out/recorded stay. Returns how many were
+    removed."""
+    now = time.time() if now is None else now
+    folder = OUT / "run"
+    if not folder.is_dir():
+        return 0
+    n = 0
+    for d in folder.iterdir():
+        try:
+            old = d.is_dir() and now - d.stat().st_mtime > RUN_KEEP_DAYS * 86400
+        except OSError:
+            continue
+        if old:
+            shutil.rmtree(d, ignore_errors=True)
+            n += 1
+    return n
 
 
 def run_script(tools: Tools, exe: Path, script: Script, compiler: str, tag: str = "",
@@ -901,6 +926,8 @@ def main(argv: list[str] | None = None) -> int:
     log = open(OUT / f"last-{args.command}.txt", "w", encoding="utf-8")
     sys.stdout = Tee(sys.stdout, log)
     try:
+        if pruned := prune_runs():
+            print(f"removed {pruned} folders of tests/out/run older than {RUN_KEEP_DAYS} days")
         tools = find_tools(args)
         command = {"check": cmd_check, "compare": cmd_compare, "record": cmd_record, "coverage": cmd_coverage,
                    "explore": cmd_explore}
